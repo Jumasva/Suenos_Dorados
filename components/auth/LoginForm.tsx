@@ -2,29 +2,26 @@ import { Feather } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StatusBar,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StatusBar,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-const BG = "#fffdf9";
-const ORANGE = "#f5a742";
-const MUTED = "#c0b4a4";
-const BORDER = "#ede8e0";
-const AMBER = "#fff3dc";
-const TEXT = "#2d2520";
-const WHITE = "#ffffff";
-const DANGER = "#ef4444";
+import { COLORS } from "../../constants/theme";
+import { useAuth } from "../../context/AuthContext";
+import AuthFormHeader from "./AuthFormHeader";
 
 type FormData = { email: string; password: string };
 type Errors = Partial<Record<keyof FormData, string>>;
+
+const INITIAL_FORM: FormData = { email: "", password: "" };
 
 const validate = (data: FormData): Errors => {
   const errors: Errors = {};
@@ -35,270 +32,136 @@ const validate = (data: FormData): Errors => {
 
 export default function LoginForm() {
   const router = useRouter();
-  const [form, setForm] = useState<FormData>({ email: "", password: "" });
+  const { login } = useAuth();
+  const [form, setForm] = useState<FormData>(INITIAL_FORM);
   const [errors, setErrors] = useState<Errors>({});
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [remember, setRemember] = useState(false);
+
   useFocusEffect(
     useCallback(() => {
       return () => {
-        setForm({ email: "", password: "" });
+        setForm(INITIAL_FORM);
         setErrors({});
         setLoading(false);
       };
     }, []),
   );
 
-  const handleChange = (key: keyof FormData, value: string) => {
+  const handleChange = useCallback((key: keyof FormData, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
-    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
-  };
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+  }, []);
 
-  const handleSubmit = async () => {
+  const toggleShowPass = useCallback(() => setShowPass((v) => !v), []);
+  const toggleRemember = useCallback(() => setRemember((v) => !v), []);
+
+  const handleSubmit = useCallback(async () => {
     const validationErrors = validate(form);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1000));
+    const success = await login(form.email, form.password);
     setLoading(false);
-    router.replace("/(tabs)/(stacks)/" as any);
-  };
+    if (success) {
+      router.replace("/(tabs)/home");
+    } else {
+      setErrors({ email: "Correo o contraseña incorrectos" });
+    }
+  }, [form, login, router]);
+
+  const goToRegister = useCallback(
+    () => router.replace("/(auth)/register"),
+    [router],
+  );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: BG }}>
-      <StatusBar barStyle="light-content" backgroundColor={ORANGE} />
+    <SafeAreaView style={s.root}>
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.orange} />
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={s.flex}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
       >
         <ScrollView
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
+          contentContainerStyle={s.scroll}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Header */}
-          <View
-            style={{
-              backgroundColor: ORANGE,
-              paddingTop: 28,
-              paddingBottom: 28,
-              paddingHorizontal: 20,
-              borderBottomRightRadius: 28,
-              borderBottomLeftRadius: 28,
-            }}
-          >
-            <View style={{ alignItems: "center" }}>
-              <View
-                style={{
-                  width: 52,
-                  height: 52,
-                  borderRadius: 16,
-                  backgroundColor: AMBER,
-                  borderWidth: 1.5,
-                  borderColor: "rgba(255,255,255,0.4)",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  marginBottom: 10,
-                }}
-              >
-                <Feather name="moon" size={24} color={ORANGE} />
-              </View>
-              <Text
-                style={{
-                  color: "rgba(255,255,255,0.85)",
-                  fontSize: 10,
-                  letterSpacing: 3,
-                  fontWeight: "700",
-                }}
-              >
-                SUEÑOS DORADOS
-              </Text>
-              <Text
-                style={{
-                  color: WHITE,
-                  fontSize: 22,
-                  fontWeight: "800",
-                  marginTop: 6,
-                }}
-              >
-                Bienvenido de nuevo
-              </Text>
-              <Text
-                style={{
-                  color: "rgba(255,255,255,0.8)",
-                  fontSize: 13,
-                  marginTop: 3,
-                }}
-              >
-                Iniciá sesión para continuar
-              </Text>
-            </View>
-          </View>
+          <AuthFormHeader
+            title="Bienvenido de nuevo"
+            subtitle="Iniciá sesión para continuar"
+          />
 
-          <View style={{ paddingHorizontal: 20, paddingTop: 28, gap: 16 }}>
+          <View style={s.form}>
             {/* Email */}
             <View>
-              <Text
-                style={{
-                  color: TEXT,
-                  fontSize: 11,
-                  fontWeight: "700",
-                  letterSpacing: 1.5,
-                  textTransform: "uppercase",
-                  marginBottom: 6,
-                }}
-              >
-                Correo electrónico
-              </Text>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  backgroundColor: WHITE,
-                  borderWidth: 1.5,
-                  borderColor: errors.email ? DANGER : BORDER,
-                  borderRadius: 14,
-                  paddingHorizontal: 14,
-                }}
-              >
-                <Feather
-                  name="mail"
-                  size={16}
-                  color={MUTED}
-                  style={{ marginRight: 10 }}
-                />
+              <Text style={s.fieldLabel}>Correo electrónico</Text>
+              <View style={[s.inputWrap, errors.email && s.inputError]}>
+                <Feather name="mail" size={16} color={COLORS.mutedDark} style={s.inputIcon} />
                 <TextInput
-                  style={{ flex: 1, height: 48, fontSize: 15, color: TEXT }}
+                  style={s.input}
                   placeholder="tu@correo.com"
-                  placeholderTextColor={MUTED}
+                  placeholderTextColor={COLORS.mutedDark}
                   value={form.email}
                   onChangeText={(v) => handleChange("email", v)}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
+                  accessibilityLabel="Correo electrónico"
                 />
               </View>
-              {errors.email && (
-                <Text
-                  style={{
-                    color: DANGER,
-                    fontSize: 12,
-                    marginTop: 4,
-                    marginLeft: 4,
-                  }}
-                >
-                  {errors.email}
-                </Text>
-              )}
+              {errors.email && <Text style={s.errorTxt}>{errors.email}</Text>}
             </View>
 
             {/* Contraseña */}
             <View>
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                  marginBottom: 6,
-                }}
-              >
-                <Text
-                  style={{
-                    color: TEXT,
-                    fontSize: 11,
-                    fontWeight: "700",
-                    letterSpacing: 1.5,
-                    textTransform: "uppercase",
-                  }}
-                >
-                  Contraseña
-                </Text>
-                <TouchableOpacity>
-                  <Text
-                    style={{ color: ORANGE, fontSize: 12, fontWeight: "700" }}
-                  >
-                    ¿Olvidaste tu contraseña?
-                  </Text>
+              <View style={s.labelRow}>
+                <Text style={s.fieldLabel}>Contraseña</Text>
+                <TouchableOpacity accessibilityRole="button">
+                  <Text style={s.forgotTxt}>¿Olvidaste tu contraseña?</Text>
                 </TouchableOpacity>
               </View>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  backgroundColor: WHITE,
-                  borderWidth: 1.5,
-                  borderColor: errors.password ? DANGER : BORDER,
-                  borderRadius: 14,
-                  paddingHorizontal: 14,
-                }}
-              >
-                <Feather
-                  name="lock"
-                  size={16}
-                  color={MUTED}
-                  style={{ marginRight: 10 }}
-                />
+              <View style={[s.inputWrap, errors.password && s.inputError]}>
+                <Feather name="lock" size={16} color={COLORS.mutedDark} style={s.inputIcon} />
                 <TextInput
-                  style={{ flex: 1, height: 48, fontSize: 15, color: TEXT }}
+                  style={s.input}
                   placeholder="Tu contraseña"
-                  placeholderTextColor={MUTED}
+                  placeholderTextColor={COLORS.mutedDark}
                   value={form.password}
                   onChangeText={(v) => handleChange("password", v)}
                   secureTextEntry={!showPass}
                   autoCapitalize="none"
                   autoCorrect={false}
+                  accessibilityLabel="Contraseña"
                 />
                 <TouchableOpacity
-                  onPress={() => setShowPass((v) => !v)}
+                  onPress={toggleShowPass}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  accessibilityLabel={showPass ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  accessibilityRole="button"
                 >
-                  <Feather
-                    name={showPass ? "eye" : "eye-off"}
-                    size={18}
-                    color={MUTED}
-                  />
+                  <Feather name={showPass ? "eye" : "eye-off"} size={18} color={COLORS.mutedDark} />
                 </TouchableOpacity>
               </View>
-              {errors.password && (
-                <Text
-                  style={{
-                    color: DANGER,
-                    fontSize: 12,
-                    marginTop: 4,
-                    marginLeft: 4,
-                  }}
-                >
-                  {errors.password}
-                </Text>
-              )}
+              {errors.password && <Text style={s.errorTxt}>{errors.password}</Text>}
             </View>
 
             {/* Recordarme */}
             <TouchableOpacity
-              onPress={() => setRemember((v) => !v)}
+              onPress={toggleRemember}
               activeOpacity={0.7}
-              style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+              style={s.checkRow}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: remember }}
             >
-              <View
-                style={{
-                  width: 20,
-                  height: 20,
-                  borderRadius: 6,
-                  borderWidth: 2,
-                  borderColor: remember ? ORANGE : MUTED,
-                  backgroundColor: remember ? ORANGE : WHITE,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {remember && <Feather name="check" size={12} color={WHITE} />}
+              <View style={[s.checkbox, remember && s.checkboxActive]}>
+                {remember && <Feather name="check" size={12} color="#fff" />}
               </View>
-              <Text style={{ color: MUTED, fontSize: 13 }}>
-                Recordar mi sesión
-              </Text>
+              <Text style={s.checkLabel}>Recordar mi sesión</Text>
             </TouchableOpacity>
 
             {/* Botón */}
@@ -306,42 +169,26 @@ export default function LoginForm() {
               onPress={handleSubmit}
               disabled={loading}
               activeOpacity={0.85}
-              style={{
-                height: 52,
-                borderRadius: 16,
-                marginTop: 4,
-                backgroundColor: loading ? "#e09030" : ORANGE,
-                alignItems: "center",
-                justifyContent: "center",
-                elevation: 6,
-              }}
+              style={[s.submitBtn, loading && s.submitBtnLoading]}
+              accessibilityRole="button"
+              accessibilityLabel="Iniciar sesión"
             >
               {loading ? (
-                <ActivityIndicator color={WHITE} />
+                <ActivityIndicator color="#fff" />
               ) : (
-                <Text
-                  style={{
-                    color: WHITE,
-                    fontSize: 16,
-                    fontWeight: "800",
-                    letterSpacing: 0.5,
-                  }}
-                >
-                  Iniciar sesión
-                </Text>
+                <Text style={s.submitTxt}>Iniciar sesión</Text>
               )}
             </TouchableOpacity>
 
             {/* Ir a registro */}
             <TouchableOpacity
-              onPress={() => router.replace("/(tabs)/register" as any)}
-              style={{ alignItems: "center", paddingVertical: 8 }}
+              onPress={goToRegister}
+              style={s.switchLink}
+              accessibilityRole="link"
             >
-              <Text style={{ color: MUTED, fontSize: 14 }}>
+              <Text style={s.switchTxt}>
                 ¿No tenés cuenta?{" "}
-                <Text style={{ color: ORANGE, fontWeight: "800" }}>
-                  Registrate
-                </Text>
+                <Text style={s.switchTxtBold}>Registrate</Text>
               </Text>
             </TouchableOpacity>
           </View>
@@ -350,3 +197,64 @@ export default function LoginForm() {
     </SafeAreaView>
   );
 }
+
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: COLORS.bg },
+  flex: { flex: 1 },
+  scroll: { flexGrow: 1, paddingBottom: 40 },
+  form: { paddingHorizontal: 20, paddingTop: 28, gap: 16 },
+  fieldLabel: {
+    color: COLORS.text,
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1.5,
+    textTransform: "uppercase",
+    marginBottom: 6,
+  },
+  labelRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 6,
+  },
+  forgotTxt: { color: COLORS.orange, fontSize: 12, fontWeight: "700" },
+  inputWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.card,
+    borderWidth: 1.5,
+    borderColor: COLORS.border,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+  },
+  inputError: { borderColor: COLORS.red },
+  inputIcon: { marginRight: 10 },
+  input: { flex: 1, height: 48, fontSize: 15, color: COLORS.text },
+  errorTxt: { color: COLORS.red, fontSize: 12, marginTop: 4, marginLeft: 4 },
+  checkRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: COLORS.mutedDark,
+    backgroundColor: COLORS.card,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkboxActive: { backgroundColor: COLORS.orange, borderColor: COLORS.orange },
+  checkLabel: { color: COLORS.muted, fontSize: 13 },
+  submitBtn: {
+    height: 52,
+    borderRadius: 16,
+    marginTop: 4,
+    backgroundColor: COLORS.orange,
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 6,
+  },
+  submitBtnLoading: { backgroundColor: "#e09030" },
+  submitTxt: { color: "#fff", fontSize: 16, fontWeight: "800", letterSpacing: 0.5 },
+  switchLink: { alignItems: "center", paddingVertical: 8 },
+  switchTxt: { color: COLORS.muted, fontSize: 14 },
+  switchTxtBold: { color: COLORS.orange, fontWeight: "800" },
+});

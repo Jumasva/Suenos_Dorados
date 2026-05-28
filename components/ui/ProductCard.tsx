@@ -1,7 +1,8 @@
 import { Feather } from "@expo/vector-icons";
+import React, { memo, useCallback } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Product } from "../../constants/products";
-import { COLORS } from "../../constants/theme";
+import { COLORS, RADIUS } from "../../constants/theme";
 import { useCart } from "../../context/CartContext";
 import { useFavorites } from "../../context/FavoritesContext";
 import { fmt, pct } from "../../utils/format";
@@ -12,13 +13,13 @@ interface Props {
     variant?: "featured" | "grid" | "list";
 }
 
-export default function ProductCard({ product, variant = "featured" }: Props) {
+const ProductCard = memo(function ProductCard({ product, variant = "featured" }: Props) {
     const { addItem } = useCart();
     const { toggleFavorite, isFavorite } = useFavorites();
     const { showToast } = useToast();
     const fav = isFavorite(product.id);
 
-    const handleAddToCart = () => {
+    const handleAddToCart = useCallback(() => {
         addItem({
             id: product.id,
             name: product.name,
@@ -26,9 +27,9 @@ export default function ProductCard({ product, variant = "featured" }: Props) {
             image: product.image,
         });
         showToast(`${product.name} agregado al carrito 🛒`);
-    };
+    }, [addItem, product, showToast]);
 
-    const handleToggleFavorite = () => {
+    const handleToggleFavorite = useCallback(() => {
         toggleFavorite({
             id: product.id,
             name: product.name,
@@ -38,9 +39,9 @@ export default function ProductCard({ product, variant = "featured" }: Props) {
         });
         showToast(
             fav ? "Eliminado de favoritos" : "Agregado a favoritos ❤️",
-            fav ? "info" : "success"
+            fav ? "info" : "success",
         );
-    };
+    }, [toggleFavorite, product, fav, showToast]);
 
     // ── Featured (horizontal scroll) ─────────────────────────────────────────
     if (variant === "featured") {
@@ -58,7 +59,12 @@ export default function ProductCard({ product, variant = "featured" }: Props) {
                             <Text style={s.pctTxt}>{pct(product.originalPrice, product.price)}</Text>
                         </View>
                     )}
-                    <TouchableOpacity style={[s.favBtn, fav && s.favBtnActive]} onPress={handleToggleFavorite}>
+                    <TouchableOpacity
+                        style={[s.favBtn, fav && s.favBtnActive]}
+                        onPress={handleToggleFavorite}
+                        accessibilityLabel={fav ? "Quitar de favoritos" : "Agregar a favoritos"}
+                        accessibilityRole="button"
+                    >
                         <Feather name="heart" size={13} color={fav ? COLORS.orange : COLORS.muted} />
                     </TouchableOpacity>
                 </View>
@@ -71,7 +77,13 @@ export default function ProductCard({ product, variant = "featured" }: Props) {
                             <Text style={s.priceOrig}>{fmt(product.originalPrice)}</Text>
                         )}
                     </View>
-                    <TouchableOpacity style={s.addBtn} onPress={handleAddToCart} activeOpacity={0.85}>
+                    <TouchableOpacity
+                        style={s.addBtn}
+                        onPress={handleAddToCart}
+                        activeOpacity={0.85}
+                        accessibilityLabel={`Agregar ${product.name} al carrito`}
+                        accessibilityRole="button"
+                    >
                         <Feather name="shopping-cart" size={13} color="#fff" />
                         <Text style={s.addBtnTxt}>Agregar</Text>
                     </TouchableOpacity>
@@ -86,7 +98,12 @@ export default function ProductCard({ product, variant = "featured" }: Props) {
             <View style={s.gridCard}>
                 <View style={s.gridImgWrap}>
                     <Image source={{ uri: product.image }} style={s.gridImg} resizeMode="cover" />
-                    <TouchableOpacity style={[s.favBtnGrid, fav && s.favBtnActive]} onPress={handleToggleFavorite}>
+                    <TouchableOpacity
+                        style={[s.favBtnGrid, fav && s.favBtnActive]}
+                        onPress={handleToggleFavorite}
+                        accessibilityLabel={fav ? "Quitar de favoritos" : "Agregar a favoritos"}
+                        accessibilityRole="button"
+                    >
                         <Feather name="heart" size={12} color={fav ? COLORS.orange : COLORS.muted} />
                     </TouchableOpacity>
                 </View>
@@ -94,7 +111,13 @@ export default function ProductCard({ product, variant = "featured" }: Props) {
                     <Text style={s.catTxt}>{product.category}</Text>
                     <Text style={s.gridName} numberOfLines={2}>{product.name}</Text>
                     <Text style={s.priceSale}>{fmt(product.price)}</Text>
-                    <TouchableOpacity style={s.addBtnSm} onPress={handleAddToCart} activeOpacity={0.85}>
+                    <TouchableOpacity
+                        style={s.addBtnSm}
+                        onPress={handleAddToCart}
+                        activeOpacity={0.85}
+                        accessibilityLabel={`Agregar ${product.name} al carrito`}
+                        accessibilityRole="button"
+                    >
                         <Feather name="shopping-cart" size={12} color="#fff" />
                         <Text style={s.addBtnSmTxt}>Agregar</Text>
                     </TouchableOpacity>
@@ -107,9 +130,14 @@ export default function ProductCard({ product, variant = "featured" }: Props) {
     return (
         <TouchableOpacity style={s.listCard} activeOpacity={0.85}>
             <View style={s.listThumb}>
-                <Image source={{ uri: product.image }} style={StyleSheet.absoluteFill} resizeMode="cover" borderRadius={12} />
+                <Image
+                    source={{ uri: product.image }}
+                    style={StyleSheet.absoluteFill}
+                    resizeMode="cover"
+                    borderRadius={12}
+                />
             </View>
-            <View style={{ flex: 1 }}>
+            <View style={s.flex}>
                 <Text style={s.listName}>{product.name}</Text>
                 <View style={s.priceRow}>
                     <Text style={s.priceSale}>{fmt(product.price)}</Text>
@@ -118,21 +146,30 @@ export default function ProductCard({ product, variant = "featured" }: Props) {
                     )}
                 </View>
             </View>
-            <TouchableOpacity style={s.plusBtn} onPress={handleAddToCart}>
+            <TouchableOpacity
+                style={s.plusBtn}
+                onPress={handleAddToCart}
+                accessibilityLabel={`Agregar ${product.name} al carrito`}
+                accessibilityRole="button"
+            >
                 <Feather name="plus" size={18} color={COLORS.orange} />
             </TouchableOpacity>
         </TouchableOpacity>
     );
-}
+});
+
+export default ProductCard;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const s = StyleSheet.create({
+    flex: { flex: 1 },
+
     // Featured
     featCard: {
         width: 186,
         backgroundColor: COLORS.card,
-        borderRadius: 18,
+        borderRadius: RADIUS.xl,
         overflow: "hidden",
         borderWidth: 1,
         borderColor: COLORS.border,
@@ -179,7 +216,7 @@ const s = StyleSheet.create({
         zIndex: 1,
     },
     favBtnActive: { backgroundColor: COLORS.amber, borderColor: COLORS.amberBorder },
-    featBody: { padding: 13,  flex: 1, justifyContent: "space-between" },
+    featBody: { padding: 13, flex: 1, justifyContent: "space-between" },
     featName: { fontSize: 13, fontWeight: "700", color: COLORS.text, lineHeight: 18, marginBottom: 2 },
     featDesc: { fontSize: 11, color: COLORS.muted, marginBottom: 8 },
     addBtn: {
@@ -198,7 +235,7 @@ const s = StyleSheet.create({
     gridCard: {
         flex: 1,
         backgroundColor: COLORS.card,
-        borderRadius: 16,
+        borderRadius: RADIUS.lg,
         overflow: "hidden",
         borderWidth: 1,
         borderColor: COLORS.border,
@@ -228,7 +265,14 @@ const s = StyleSheet.create({
         letterSpacing: 0.5,
         marginBottom: 2,
     },
-    gridName: { fontSize: 13, fontWeight: "700", color: COLORS.text, lineHeight: 17, marginBottom: 6, minHeight: 34 },
+    gridName: {
+        fontSize: 13,
+        fontWeight: "700",
+        color: COLORS.text,
+        lineHeight: 17,
+        marginBottom: 6,
+        minHeight: 34,
+    },
     addBtnSm: {
         flexDirection: "row",
         alignItems: "center",
@@ -257,7 +301,7 @@ const s = StyleSheet.create({
     listThumb: {
         width: 48,
         height: 48,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         backgroundColor: COLORS.amber,
         overflow: "hidden",
     },

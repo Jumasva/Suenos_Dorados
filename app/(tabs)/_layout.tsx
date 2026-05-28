@@ -1,16 +1,12 @@
 import { Feather } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import React, { memo } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { COLORS, RADIUS } from "../../constants/theme";
 import { useCart } from "../../context/CartContext";
 
-const BG = "#fffdf9";
-const ORANGE = "#f5a742";
-const MUTED = "#c0b4a4";
-const BORDER = "#ede8e0";
-const AMBER = "#fff3dc";
-
 // ─── Ícono de tab con label ───────────────────────────────────────────────────
-function TabIcon({
+const TabIcon = memo(function TabIcon({
   icon,
   label,
   focused,
@@ -22,21 +18,21 @@ function TabIcon({
   badge?: number;
 }) {
   return (
-    <View style={[t.wrap, focused && t.wrapActive]}>
+    <View style={[s.wrap, focused && s.wrapActive]}>
       <View>
-        <Feather name={icon} size={20} color={focused ? ORANGE : MUTED} />
+        <Feather name={icon} size={20} color={focused ? COLORS.orange : COLORS.muted} />
         {badge != null && badge > 0 && (
-          <View style={t.badge}>
-            <Text style={t.badgeTxt}>{badge > 99 ? "99+" : badge}</Text>
+          <View style={s.badge}>
+            <Text style={s.badgeTxt}>{badge > 99 ? "99+" : badge}</Text>
           </View>
         )}
       </View>
-      <Text style={[t.label, focused && t.labelActive]} numberOfLines={1} adjustsFontSizeToFit>
+      <Text style={[s.label, focused && s.labelActive]} numberOfLines={1} adjustsFontSizeToFit>
         {label}
       </Text>
     </View>
   );
-}
+});
 
 // ─── Layout ───────────────────────────────────────────────────────────────────
 export default function TabsLayout() {
@@ -46,13 +42,12 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: t.bar,
+        tabBarStyle: s.bar,
         tabBarShowLabel: false,
       }}
     >
-      {/* Tabs visibles */}
       <Tabs.Screen
-        name="(stacks)"
+        name="home"
         options={{
           tabBarIcon: ({ focused }) => (
             <TabIcon icon="home" label="Inicio" focused={focused} />
@@ -83,32 +78,15 @@ export default function TabsLayout() {
           ),
         }}
       />
-
-      {/* Rutas ocultas del tab bar */}
-      <Tabs.Screen name="explore" options={{ href: null }} />
-      <Tabs.Screen name="index" options={{ href: null }} />
-      <Tabs.Screen name="orders" options={{ href: null }} />
-      <Tabs.Screen name="addresses" options={{ href: null }} />
-      <Tabs.Screen name="payments" options={{ href: null }} />
-      <Tabs.Screen name="notifications" options={{ href: null }} />
-      <Tabs.Screen name="support" options={{ href: null }} />
-      <Tabs.Screen
-        name="login"
-        options={{ href: null, tabBarStyle: { display: "none" } }}
-      />
-      <Tabs.Screen
-        name="register"
-        options={{ href: null, tabBarStyle: { display: "none" } }}
-      />
     </Tabs>
   );
 }
 
-const t = StyleSheet.create({
+const s = StyleSheet.create({
   bar: {
-    backgroundColor: BG,
+    backgroundColor: COLORS.bg,
     borderTopWidth: 1,
-    borderTopColor: BORDER,
+    borderTopColor: COLORS.border,
     height: 64,
     paddingBottom: 8,
     paddingTop: 8,
@@ -121,12 +99,12 @@ const t = StyleSheet.create({
     gap: 3,
     paddingHorizontal: 8,
     paddingVertical: 5,
-    borderRadius: 12,
+    borderRadius: RADIUS.md,
     minWidth: 64,
   },
-  wrapActive: { backgroundColor: AMBER },
-  label: { fontSize: 10, fontWeight: "500", color: MUTED },
-  labelActive: { color: ORANGE, fontWeight: "700" },
+  wrapActive: { backgroundColor: COLORS.amber },
+  label: { fontSize: 10, fontWeight: "500", color: COLORS.muted },
+  labelActive: { color: COLORS.orange, fontWeight: "700" },
   badge: {
     position: "absolute",
     top: -4,
@@ -134,7 +112,7 @@ const t = StyleSheet.create({
     minWidth: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: ORANGE,
+    backgroundColor: COLORS.orange,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 3,

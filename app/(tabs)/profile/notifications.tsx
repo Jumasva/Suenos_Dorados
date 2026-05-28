@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import React, { memo } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { COLORS, RADIUS } from "../../constants/theme";
+import { COLORS, RADIUS } from "../../../constants/theme";
 
 // ─── Datos de ejemplo ─────────────────────────────────────────────────────────
 const NOTIFICATIONS = [
@@ -45,10 +45,15 @@ const ICON_COLORS: Record<string, string> = {
     info: COLORS.mutedDark,
 };
 
-function NotificationCard({ item }: { item: typeof NOTIFICATIONS[0] }) {
+const NotificationCard = memo(function NotificationCard({ item }: { item: typeof NOTIFICATIONS[0] }) {
     const iconColor = ICON_COLORS[item.type] ?? COLORS.orange;
     return (
-        <TouchableOpacity style={[s.card, !item.read && s.cardUnread]} activeOpacity={0.7}>
+        <TouchableOpacity
+            style={[s.card, !item.read && s.cardUnread]}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityState={{ selected: !item.read }}
+        >
             <View style={[s.iconWrap, { backgroundColor: item.read ? COLORS.amber : "#fff3dc" }]}>
                 <Feather name={item.icon} size={18} color={iconColor} />
             </View>
@@ -62,23 +67,13 @@ function NotificationCard({ item }: { item: typeof NOTIFICATIONS[0] }) {
             </View>
         </TouchableOpacity>
     );
-}
+});
 
-export default function Notifications() {
-    const router = useRouter();
+const NotificationsScreen = memo(function NotificationsScreen() {
     const unreadCount = NOTIFICATIONS.filter((n) => !n.read).length;
 
     return (
         <View style={s.root}>
-            {/* ── Header con retroceso ── */}
-            <View style={s.header}>
-                <TouchableOpacity style={s.backBtn} onPress={() => router.back()}>
-                    <Feather name="arrow-left" size={20} color={COLORS.text} />
-                </TouchableOpacity>
-                <Text style={s.title}>Notificaciones</Text>
-                <View style={{ width: 40 }} />
-            </View>
-
             <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
                 {unreadCount > 0 && (
                     <View style={s.banner}>
@@ -100,31 +95,12 @@ export default function Notifications() {
             </ScrollView>
         </View>
     );
-}
+});
+
+export default NotificationsScreen;
 
 const s = StyleSheet.create({
     root: { flex: 1, backgroundColor: COLORS.bg },
-    header: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: 20,
-        paddingTop: 52,
-        paddingBottom: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: COLORS.border,
-        backgroundColor: COLORS.bg,
-    },
-    backBtn: {
-        width: 40, height: 40,
-        borderRadius: RADIUS.md,
-        backgroundColor: COLORS.card,
-        borderWidth: 1,
-        borderColor: COLORS.border,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    title: { fontSize: 17, fontWeight: "800", color: COLORS.text },
     scroll: { padding: 16, paddingBottom: 100 },
     banner: {
         flexDirection: "row",

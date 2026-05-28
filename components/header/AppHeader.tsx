@@ -1,43 +1,43 @@
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import React, { memo, useCallback, useState } from "react";
 import { StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import AppDrawer from "../drawer/AppDrawer";
+import { COLORS, RADIUS } from "../../constants/theme";
 import { useCart } from "../../context/CartContext";
-
-const BG = "#fffdf9";
-const CARD = "#ffffff";
-const BORDER = "#ede8e0";
-const TEXT = "#2d2520";
-const MUTED = "#c0b4a4";
-const ORANGE = "#f5a742";
-const AMBER = "#fff3dc";
+import AppDrawer from "../drawer/AppDrawer";
 
 interface AppHeaderProps {
     showSearch?: boolean;
     title?: string;
 }
 
-export default function AppHeader({ showSearch = true, title }: AppHeaderProps) {
+const AppHeader = memo(function AppHeader({ showSearch = true, title }: AppHeaderProps) {
     const router = useRouter();
     const [drawerOpen, setDrawerOpen] = useState(false);
     const { count } = useCart();
 
+    const openDrawer = useCallback(() => setDrawerOpen(true), []);
+    const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+    const goToCart = useCallback(() => router.push("/(tabs)/cart" as any), [router]);
+    const goToProfile = useCallback(() => router.push("/(tabs)/profile" as any), [router]);
+    const goToExplore = useCallback(() => router.push("/(tabs)/explore" as any), [router]);
+
     return (
         <>
-            <StatusBar barStyle="dark-content" backgroundColor={BG} />
-            <AppDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} />
+            <StatusBar barStyle="dark-content" backgroundColor={COLORS.bg} />
+            <AppDrawer isOpen={drawerOpen} onClose={closeDrawer} />
 
             <View style={s.header}>
                 <View style={s.row}>
-
                     {/* Hamburger */}
                     <TouchableOpacity
                         style={s.menuBtn}
-                        onPress={() => setDrawerOpen(true)}
+                        onPress={openDrawer}
                         activeOpacity={0.7}
+                        accessibilityLabel="Abrir menú"
+                        accessibilityRole="button"
                     >
-                        <Feather name="menu" size={20} color={TEXT} />
+                        <Feather name="menu" size={20} color={COLORS.text} />
                     </TouchableOpacity>
 
                     {/* Marca o título */}
@@ -57,10 +57,12 @@ export default function AppHeader({ showSearch = true, title }: AppHeaderProps) 
                         {/* Carrito con badge */}
                         <TouchableOpacity
                             style={[s.iconBtn, s.cartBtn]}
-                            onPress={() => router.push("/(tabs)/cart" as any)}
+                            onPress={goToCart}
                             activeOpacity={0.7}
+                            accessibilityLabel={`Carrito, ${count} productos`}
+                            accessibilityRole="button"
                         >
-                            <Feather name="shopping-cart" size={18} color={ORANGE} />
+                            <Feather name="shopping-cart" size={18} color={COLORS.orange} />
                             {count > 0 && (
                                 <View style={s.badge}>
                                     <Text style={s.badgeTxt}>{count > 9 ? "9+" : count}</Text>
@@ -71,10 +73,12 @@ export default function AppHeader({ showSearch = true, title }: AppHeaderProps) 
                         {/* Usuario */}
                         <TouchableOpacity
                             style={s.iconBtn}
-                            onPress={() => router.push("/(tabs)/profile" as any)}
+                            onPress={goToProfile}
                             activeOpacity={0.7}
+                            accessibilityLabel="Mi perfil"
+                            accessibilityRole="button"
                         >
-                            <Feather name="user" size={18} color={MUTED} />
+                            <Feather name="user" size={18} color={COLORS.mutedDark} />
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -84,25 +88,29 @@ export default function AppHeader({ showSearch = true, title }: AppHeaderProps) 
                     <TouchableOpacity
                         style={s.searchWrap}
                         activeOpacity={0.7}
-                        onPress={() => router.push("/(tabs)/explore" as any)}
+                        onPress={goToExplore}
+                        accessibilityLabel="Buscar productos"
+                        accessibilityRole="search"
                     >
-                        <Feather name="search" size={15} color={MUTED} style={{ marginRight: 10 }} />
+                        <Feather name="search" size={15} color={COLORS.mutedDark} style={s.searchIcon} />
                         <Text style={s.searchPlaceholder}>Buscar edredones, cobijas...</Text>
                     </TouchableOpacity>
                 )}
             </View>
         </>
     );
-}
+});
+
+export default AppHeader;
 
 const s = StyleSheet.create({
     header: {
-        backgroundColor: BG,
+        backgroundColor: COLORS.bg,
         paddingHorizontal: 20,
         paddingTop: 52,
         paddingBottom: 14,
         borderBottomWidth: 1,
-        borderBottomColor: BORDER,
+        borderBottomColor: COLORS.border,
     },
     row: {
         flexDirection: "row",
@@ -110,32 +118,57 @@ const s = StyleSheet.create({
         marginBottom: 14,
     },
     menuBtn: {
-        width: 40, height: 40, borderRadius: 12,
-        backgroundColor: CARD, borderWidth: 1, borderColor: BORDER,
-        alignItems: "center", justifyContent: "center", marginRight: 12,
+        width: 40,
+        height: 40,
+        borderRadius: RADIUS.md,
+        backgroundColor: COLORS.card,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        alignItems: "center",
+        justifyContent: "center",
+        marginRight: 12,
     },
     center: { flex: 1 },
-    storeName: { fontSize: 18, fontWeight: "800", color: TEXT, letterSpacing: -0.4 },
-    storeSub: { fontSize: 11, color: MUTED, marginTop: 1 },
-    pageTitle: { fontSize: 18, fontWeight: "800", color: TEXT },
+    storeName: { fontSize: 18, fontWeight: "800", color: COLORS.text, letterSpacing: -0.4 },
+    storeSub: { fontSize: 11, color: COLORS.muted, marginTop: 1 },
+    pageTitle: { fontSize: 18, fontWeight: "800", color: COLORS.text },
     rightIcons: { flexDirection: "row", gap: 8 },
     iconBtn: {
-        width: 40, height: 40, borderRadius: 20,
-        backgroundColor: CARD, borderWidth: 1, borderColor: BORDER,
-        alignItems: "center", justifyContent: "center",
+        width: 40,
+        height: 40,
+        borderRadius: RADIUS.full,
+        backgroundColor: COLORS.card,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        alignItems: "center",
+        justifyContent: "center",
     },
-    cartBtn: { backgroundColor: AMBER, borderColor: "#f5d99a" },
+    cartBtn: { backgroundColor: COLORS.amber, borderColor: COLORS.amberBorder },
     badge: {
-        position: "absolute", top: -2, right: -2,
-        minWidth: 16, height: 16, borderRadius: 8,
-        backgroundColor: ORANGE, alignItems: "center", justifyContent: "center",
-        borderWidth: 1.5, borderColor: BG, paddingHorizontal: 2,
+        position: "absolute",
+        top: -2,
+        right: -2,
+        minWidth: 16,
+        height: 16,
+        borderRadius: 8,
+        backgroundColor: COLORS.orange,
+        alignItems: "center",
+        justifyContent: "center",
+        borderWidth: 1.5,
+        borderColor: COLORS.bg,
+        paddingHorizontal: 2,
     },
     badgeTxt: { fontSize: 9, fontWeight: "800", color: "#fff" },
     searchWrap: {
-        flexDirection: "row", alignItems: "center",
-        backgroundColor: CARD, borderWidth: 1, borderColor: BORDER,
-        borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11,
+        flexDirection: "row",
+        alignItems: "center",
+        backgroundColor: COLORS.card,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        borderRadius: RADIUS.md,
+        paddingHorizontal: 14,
+        paddingVertical: 11,
     },
-    searchPlaceholder: { flex: 1, fontSize: 14, color: MUTED },
+    searchIcon: { marginRight: 10 },
+    searchPlaceholder: { flex: 1, fontSize: 14, color: COLORS.mutedDark },
 });

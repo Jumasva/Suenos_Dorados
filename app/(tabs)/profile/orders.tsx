@@ -1,10 +1,10 @@
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import EmptyState from "../../components/ui/EmptyState";
-import { COLORS } from "../../constants/theme";
-import { useOrders } from "../../context/OrdersContext";
-import { fmt, fmtDate, orderStatusColor, orderStatusLabel } from "../../utils/format";
+import EmptyState from "../../../components/ui/EmptyState";
+import { COLORS } from "../../../constants/theme";
+import { useOrders } from "../../../context/OrdersContext";
+import { fmt, fmtDate, orderStatusColor, orderStatusLabel } from "../../../utils/format";
 
 export default function Orders() {
     const router = useRouter();

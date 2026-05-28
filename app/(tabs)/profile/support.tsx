@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { COLORS, RADIUS } from "../../constants/theme";
+import { COLORS, RADIUS } from "../../../constants/theme";
 
 // ─── Datos ────────────────────────────────────────────────────────────────────
 const CONTACT = [

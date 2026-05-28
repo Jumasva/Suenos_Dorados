@@ -1,37 +1,64 @@
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import ProductCard from "../../components/ui/ProductCard";
-import { ALL_PRODUCTS, CATEGORIES } from "../../constants/products";
-import { COLORS } from "../../constants/theme";
+import ProductCard from "../../../components/ui/ProductCard";
+import { ALL_PRODUCTS, CATEGORIES } from "../../../constants/products";
+import { COLORS, RADIUS } from "../../../constants/theme";
 
-export default function Explore() {
+const ExploreScreen = memo(function ExploreScreen() {
     const router = useRouter();
     const inputRef = useRef<TextInput>(null);
     const [query, setQuery] = useState("");
+    const [debouncedQuery, setDebouncedQuery] = useState("");
     const [category, setCategory] = useState("Todo");
+
+    // Debounce search query
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedQuery(query), 300);
+        return () => clearTimeout(timer);
+    }, [query]);
 
     useEffect(() => {
         const t = setTimeout(() => inputRef.current?.focus(), 150);
         return () => clearTimeout(t);
     }, []);
 
-    const filtered = ALL_PRODUCTS.filter((p) => {
-        const matchCat = category === "Todo" || p.category === category;
-        const matchText = p.name.toLowerCase().includes(query.toLowerCase());
-        return matchCat && matchText;
-    });
+    const filtered = useMemo(() => {
+        return ALL_PRODUCTS.filter((p) => {
+            const matchCat = category === "Todo" || p.category === category;
+            const matchText = p.name.toLowerCase().includes(debouncedQuery.toLowerCase());
+            return matchCat && matchText;
+        });
+    }, [category, debouncedQuery]);
+
+    const handleBack = useCallback(() => router.back(), [router]);
+    const clearQuery = useCallback(() => setQuery(""), []);
+
+    const renderItem = useCallback(
+        ({ item }: { item: typeof ALL_PRODUCTS[0] }) => (
+            <ProductCard product={item} variant="grid" />
+        ),
+        [],
+    );
+
+    const keyExtractor = useCallback((item: typeof ALL_PRODUCTS[0]) => item.id, []);
 
     return (
         <View style={s.root}>
             {/* ── Header con buscador ──────────────────────── */}
             <View style={s.header}>
-                <TouchableOpacity style={s.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
+                <TouchableOpacity
+                    style={s.backBtn}
+                    onPress={handleBack}
+                    activeOpacity={0.7}
+                    accessibilityLabel="Volver"
+                    accessibilityRole="button"
+                >
                     <Feather name="arrow-left" size={20} color={COLORS.text} />
                 </TouchableOpacity>
                 <View style={s.searchWrap}>
-                    <Feather name="search" size={15} color={COLORS.mutedDark} style={{ marginRight: 10 }} />
+                    <Feather name="search" size={15} color={COLORS.mutedDark} style={s.searchIcon} />
                     <TextInput
                         ref={inputRef}
                         value={query}
@@ -41,9 +68,14 @@ export default function Explore() {
                         style={s.input}
                         autoCorrect={false}
                         autoCapitalize="none"
+                        accessibilityLabel="Buscar productos"
                     />
                     {query.length > 0 && (
-                        <TouchableOpacity onPress={() => setQuery("")}>
+                        <TouchableOpacity
+                            onPress={clearQuery}
+                            accessibilityLabel="Limpiar búsqueda"
+                            accessibilityRole="button"
+                        >
                             <Feather name="x" size={16} color={COLORS.mutedDark} />
                         </TouchableOpacity>
                     )}
@@ -55,13 +87,15 @@ export default function Explore() {
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={s.catScroll}
-                style={{ flexGrow: 0 }}
+                style={s.catScrollView}
             >
                 {CATEGORIES.map((cat) => (
                     <TouchableOpacity
                         key={cat}
                         onPress={() => setCategory(cat)}
                         style={[s.chip, category === cat && s.chipActive]}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: category === cat }}
                     >
                         <Text style={[s.chipTxt, category === cat && s.chipTxtActive]}>{cat}</Text>
                     </TouchableOpacity>
@@ -72,25 +106,29 @@ export default function Explore() {
             {filtered.length === 0 ? (
                 <View style={s.noResult}>
                     <Feather name="search" size={28} color={COLORS.mutedDark} />
-                    <Text style={s.noResultTxt}>Sin resultados para "{query}"</Text>
+                    <Text style={s.noResultTxt}>
+                        {debouncedQuery ? `Sin resultados para "${debouncedQuery}"` : "No hay productos"}
+                    </Text>
                 </View>
             ) : (
                 <FlatList
                     data={filtered}
-                    keyExtractor={(p) => p.id}
+                    keyExtractor={keyExtractor}
                     numColumns={2}
                     columnWrapperStyle={s.row}
                     contentContainerStyle={s.grid}
                     showsVerticalScrollIndicator={false}
-                    
-                    renderItem={({ item }) => (
-                        <ProductCard product={item} variant="grid" />
-                    )}
+                    renderItem={renderItem}
+                    initialNumToRender={10}
+                    maxToRenderPerBatch={10}
+                    windowSize={5}
                 />
             )}
         </View>
     );
-}
+});
+
+export default ExploreScreen;
 
 const s = StyleSheet.create({
     root: { flex: 1, backgroundColor: COLORS.bg },
@@ -108,7 +146,7 @@ const s = StyleSheet.create({
     backBtn: {
         width: 40,
         height: 40,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         backgroundColor: COLORS.card,
         borderWidth: 1,
         borderColor: COLORS.border,
@@ -122,17 +160,19 @@ const s = StyleSheet.create({
         backgroundColor: COLORS.card,
         borderWidth: 1,
         borderColor: COLORS.border,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         paddingHorizontal: 14,
         paddingVertical: 11,
     },
+    searchIcon: { marginRight: 10 },
     input: { flex: 1, fontSize: 14, color: COLORS.text },
+    catScrollView: { flexGrow: 0 },
     catScroll: { paddingHorizontal: 20, paddingVertical: 14, gap: 8 },
     chip: {
         paddingHorizontal: 16,
         height: 36,
         justifyContent: "center",
-        borderRadius: 20,
+        borderRadius: RADIUS.full,
         backgroundColor: COLORS.card,
         borderWidth: 1,
         borderColor: COLORS.border,
@@ -140,7 +180,7 @@ const s = StyleSheet.create({
     chipActive: { backgroundColor: COLORS.amber, borderColor: COLORS.amberBorder },
     chipTxt: { fontSize: 13, fontWeight: "600", color: COLORS.mutedDark },
     chipTxtActive: { color: COLORS.amberAccent, fontWeight: "700" },
-    grid: { padding: 16, gap: 12},
+    grid: { padding: 16, gap: 12 },
     row: { gap: 12 },
     noResult: { flex: 1, alignItems: "center", justifyContent: "center", gap: 10 },
     noResultTxt: { fontSize: 14, color: COLORS.mutedDark },

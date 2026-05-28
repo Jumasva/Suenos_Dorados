@@ -135,7 +135,9 @@ export function OrdersProvider({ children }: { children: React.ReactNode }) {
             }
             return [...prev, newP];
         });
-    }, []);
+    },
+
+    []);
 
     const updatePayment = useCallback(async (p: PaymentMethod) => {
         setPayments((prev) =>

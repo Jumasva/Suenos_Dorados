@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -68,8 +68,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     const clearCart = useCallback(() => setItems([]), []);
 
-    const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-    const count = items.reduce((sum, i) => sum + i.qty, 0);
+    const total = useMemo(() => items.reduce((sum, i) => sum + i.price * i.qty, 0), [items]);
+    const count = useMemo(() => items.reduce((sum, i) => sum + i.qty, 0), [items]);
 
     return (
         <CartContext.Provider value={{ items, addItem, removeItem, updateQty, clearCart, total, count }}>

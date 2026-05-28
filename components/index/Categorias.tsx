@@ -8,7 +8,7 @@ interface Props {
 
 export default function Categorias({ active, onSelect }: Props) {
   return (
-    <View style={{ marginBottom: 16 }}>
+    <View style={{ marginBottom: 40 }   }>
       <CategoryChips active={active} onSelect={onSelect} useIds={true} />
     </View>
   );

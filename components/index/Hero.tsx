@@ -1,10 +1,12 @@
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import React, { memo, useCallback } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "../../constants/theme";
 
-export default function Hero() {
+const Hero = memo(function Hero() {
     const router = useRouter();
+    const goToExplore = useCallback(() => router.push("/(tabs)/home/explore"), [router]);
 
     return (
         <View style={s.hero}>
@@ -16,8 +18,10 @@ export default function Hero() {
                 <Text style={s.sub}>Hasta 30% off en toda la colección</Text>
                 <TouchableOpacity
                     style={s.cta}
-                    onPress={() => router.push("/(tabs)/explore" as any)}
+                    onPress={goToExplore}
                     activeOpacity={0.85}
+                    accessibilityRole="button"
+                    accessibilityLabel="Ver colección"
                 >
                     <Text style={s.ctaTxt}>Ver colección</Text>
                     <Feather name="arrow-right" size={14} color="#fff" />
@@ -28,7 +32,9 @@ export default function Hero() {
             </View>
         </View>
     );
-}
+});
+
+export default Hero;
 
 const s = StyleSheet.create({
     hero: {

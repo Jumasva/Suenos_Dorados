@@ -1,18 +1,19 @@
 import { Feather } from "@expo/vector-icons";
+import React, { memo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { COLORS } from "../../constants/theme";
 
-const STATS = [
-    { icon: "truck" as const, label: "Envío gratis", sub: "+$100.000" },
-    { icon: "refresh-cw" as const, label: "Devolución", sub: "30 días" },
-    { icon: "star" as const, label: "Valoración", sub: "4.9 / 5" },
+const STATS: { id: string; icon: React.ComponentProps<typeof Feather>["name"]; label: string; sub: string }[] = [
+    { id: "shipping", icon: "truck", label: "Envío gratis", sub: "+$100.000" },
+    { id: "returns", icon: "refresh-cw", label: "Devolución", sub: "30 días" },
+    { id: "rating", icon: "star", label: "Valoración", sub: "4.9 / 5" },
 ];
 
-export default function Stats() {
+const Stats = memo(function Stats() {
     return (
         <View style={s.row}>
             {STATS.map((item, i) => (
-                <View key={i} style={[s.item, i < 2 && s.border]}>
+                <View key={item.id} style={[s.item, i < 2 && s.border]}>
                     <Feather name={item.icon} size={16} color={COLORS.orange} />
                     <Text style={s.label}>{item.label}</Text>
                     <Text style={s.sub}>{item.sub}</Text>
@@ -20,7 +21,9 @@ export default function Stats() {
             ))}
         </View>
     );
-}
+});
+
+export default Stats;
 
 const s = StyleSheet.create({
     row: {

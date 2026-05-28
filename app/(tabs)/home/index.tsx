@@ -1,12 +1,12 @@
+import React, { memo, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { useState } from "react";
-import { COLORS } from "../../../constants/theme";
-import Hero from "../../../components/index/Hero";
-import Stats from "../../../components/index/Stats";
 import Categorias from "../../../components/index/Categorias";
 import Featured from "../../../components/index/Featured";
+import Hero from "../../../components/index/Hero";
 import PromoBanner from "../../../components/index/PromoBanner";
 import Recent from "../../../components/index/Recent";
+import Stats from "../../../components/index/Stats";
+import { COLORS } from "../../../constants/theme";
 
 const CAT_MAP: Record<string, string> = {
     "1": "Todo",
@@ -16,7 +16,7 @@ const CAT_MAP: Record<string, string> = {
     "5": "Accesorios",
 };
 
-export default function Home() {
+const HomeScreen = memo(function HomeScreen() {
     const [activeCat, setActiveCat] = useState("1");
     const categoryName = CAT_MAP[activeCat] ?? "Todo";
 
@@ -35,4 +35,6 @@ export default function Home() {
             </ScrollView>
         </View>
     );
-}
+});
+
+export default HomeScreen;

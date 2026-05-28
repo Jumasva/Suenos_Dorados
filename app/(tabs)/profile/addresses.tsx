@@ -12,10 +12,10 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
-import EmptyState from "../../components/ui/EmptyState";
-import { useToast } from "../../components/ui/Toast";
-import { COLORS } from "../../constants/theme";
-import { Address, useOrders } from "../../context/OrdersContext";
+import EmptyState from "../../../components/ui/EmptyState";
+import { useToast } from "../../../components/ui/Toast";
+import { COLORS } from "../../../constants/theme";
+import { Address, useOrders } from "../../../context/OrdersContext";
 
 // ─── Formulario vacío ─────────────────────────────────────────────────────────
 const EMPTY_FORM = { label: "", fullAddress: "", city: "", phone: "", isDefault: false };
