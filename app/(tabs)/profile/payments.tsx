@@ -1,34 +1,19 @@
 import { Feather } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import FormField from "../../../components/profile/FormField";
+import FormModal from "../../../components/profile/FormModal";
+import FormToggle from "../../../components/profile/FormToggle";
+import ProfileScreenHeader from "../../../components/profile/ProfileScreenHeader";
 import EmptyState from "../../../components/ui/EmptyState";
 import { useToast } from "../../../components/ui/Toast";
+import { PAYMENT_TYPES, PaymentType } from "../../../constants/profile";
 import { COLORS } from "../../../constants/theme";
 import { PaymentMethod, useOrders } from "../../../context/OrdersContext";
 
-type PayType = "tarjeta" | "pse" | "efectivo";
-
-const PAY_TYPES: { type: PayType; label: string; icon: React.ComponentProps<typeof Feather>["name"] }[] = [
-    { type: "tarjeta", label: "Tarjeta", icon: "credit-card" },
-    { type: "pse", label: "PSE", icon: "globe" },
-    { type: "efectivo", label: "Efectivo", icon: "dollar-sign" },
-];
-
-const EMPTY_FORM = { type: "tarjeta" as PayType, label: "", details: "", isDefault: false };
+const EMPTY_FORM = { type: "tarjeta" as PaymentType, label: "", details: "", isDefault: false };
 
 export default function Payments() {
-    const router = useRouter();
     const { payments, addPayment, updatePayment, deletePayment } = useOrders();
     const { showToast } = useToast();
 
@@ -68,21 +53,27 @@ export default function Payments() {
         showToast("Método eliminado", "info");
     };
 
-    const payIcon = (type: PayType) =>
-        PAY_TYPES.find((t) => t.type === type)?.icon ?? "credit-card";
+    const payIcon = (type: PaymentType) =>
+        PAYMENT_TYPES.find((t) => t.type === type)?.icon ?? "credit-card";
+
+    const getIconColor = (type: PaymentType) => {
+        if (type === "efectivo") return COLORS.green;
+        if (type === "pse") return COLORS.blue;
+        return COLORS.orange;
+    };
+
+    const getIconBgStyle = (type: PaymentType) => {
+        if (type === "efectivo") return s.iconBoxGreen;
+        if (type === "pse") return s.iconBoxBlue;
+        return {};
+    };
 
     return (
         <View style={s.root}>
-            {/* Header */}
-            <View style={s.header}>
-                <TouchableOpacity style={s.backBtn} onPress={() => router.back()}>
-                    <Feather name="arrow-left" size={20} color={COLORS.text} />
-                </TouchableOpacity>
-                <Text style={s.title}>Métodos de pago</Text>
-                <TouchableOpacity style={s.addBtn} onPress={openNew}>
-                    <Feather name="plus" size={20} color={COLORS.orange} />
-                </TouchableOpacity>
-            </View>
+            <ProfileScreenHeader
+                title="Métodos de pago"
+                rightButton={{ icon: "plus", onPress: openNew, variant: "primary" }}
+            />
 
             {payments.length === 0 ? (
                 <EmptyState
@@ -93,14 +84,12 @@ export default function Payments() {
                     onAction={openNew}
                 />
             ) : (
-                <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }} showsVerticalScrollIndicator={false}>
+                <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
                     {payments.map((p) => (
                         <View key={p.id} style={s.card}>
                             <View style={s.cardLeft}>
-                                <View style={[s.iconBox, p.type === "efectivo" && s.iconBoxGreen, p.type === "pse" && s.iconBoxBlue]}>
-                                    <Feather name={payIcon(p.type)} size={18} color={
-                                        p.type === "efectivo" ? COLORS.green : p.type === "pse" ? COLORS.blue : COLORS.orange
-                                    } />
+                                <View style={[s.iconBox, getIconBgStyle(p.type)]}>
+                                    <Feather name={payIcon(p.type)} size={18} color={getIconColor(p.type)} />
                                 </View>
                                 <View style={{ flex: 1 }}>
                                     <View style={s.labelRow}>
@@ -111,7 +100,9 @@ export default function Payments() {
                                             </View>
                                         )}
                                     </View>
-                                    <Text style={s.payType}>{PAY_TYPES.find((t) => t.type === p.type)?.label}</Text>
+                                    <Text style={s.payType}>
+                                        {PAYMENT_TYPES.find((t) => t.type === p.type)?.label}
+                                    </Text>
                                     {p.details ? <Text style={s.payDetails}>{p.details}</Text> : null}
                                 </View>
                             </View>
@@ -119,7 +110,10 @@ export default function Payments() {
                                 <TouchableOpacity style={s.actionBtn} onPress={() => openEdit(p)}>
                                     <Feather name="edit-2" size={15} color={COLORS.orange} />
                                 </TouchableOpacity>
-                                <TouchableOpacity style={[s.actionBtn, s.actionBtnDanger]} onPress={() => handleDelete(p.id)}>
+                                <TouchableOpacity
+                                    style={[s.actionBtn, s.actionBtnDanger]}
+                                    onPress={() => handleDelete(p.id)}
+                                >
                                     <Feather name="trash-2" size={15} color={COLORS.red} />
                                 </TouchableOpacity>
                             </View>
@@ -128,139 +122,78 @@ export default function Payments() {
                 </ScrollView>
             )}
 
-            {/* ── Modal formulario ─────────────────────────── */}
-            <Modal visible={modalVisible} animationType="slide" transparent>
-                <KeyboardAvoidingView
-                    behavior={Platform.OS === "ios" ? "padding" : undefined}
-                    style={s.modalOverlay}
-                >
-                    <View style={s.modalSheet}>
-                        <View style={s.modalHandle} />
-                        <View style={s.modalHeader}>
-                            <Text style={s.modalTitle}>
-                                {editing ? "Editar método" : "Nuevo método de pago"}
+            <FormModal
+                visible={modalVisible}
+                title={editing ? "Editar método" : "Nuevo método de pago"}
+                onClose={() => setModalVisible(false)}
+            >
+                <Text style={s.fieldLabel}>Tipo de método *</Text>
+                <View style={s.typeRow}>
+                    {PAYMENT_TYPES.map((t) => (
+                        <TouchableOpacity
+                            key={t.type}
+                            style={[s.typeChip, form.type === t.type && s.typeChipActive]}
+                            onPress={() => setForm((f) => ({ ...f, type: t.type }))}
+                        >
+                            <Feather
+                                name={t.icon}
+                                size={16}
+                                color={form.type === t.type ? COLORS.orange : COLORS.muted}
+                            />
+                            <Text style={[s.typeTxt, form.type === t.type && s.typeTxtActive]}>
+                                {t.label}
                             </Text>
-                            <TouchableOpacity onPress={() => setModalVisible(false)}>
-                                <Feather name="x" size={22} color={COLORS.muted} />
-                            </TouchableOpacity>
-                        </View>
+                        </TouchableOpacity>
+                    ))}
+                </View>
 
-                        <ScrollView showsVerticalScrollIndicator={false}>
-                            {/* Tipo de pago */}
-                            <Text style={s.fieldLabel}>Tipo de método *</Text>
-                            <View style={s.typeRow}>
-                                {PAY_TYPES.map((t) => (
-                                    <TouchableOpacity
-                                        key={t.type}
-                                        style={[s.typeChip, form.type === t.type && s.typeChipActive]}
-                                        onPress={() => setForm((f) => ({ ...f, type: t.type }))}
-                                    >
-                                        <Feather
-                                            name={t.icon}
-                                            size={16}
-                                            color={form.type === t.type ? COLORS.orange : COLORS.muted}
-                                        />
-                                        <Text style={[s.typeTxt, form.type === t.type && s.typeTxtActive]}>
-                                            {t.label}
-                                        </Text>
-                                    </TouchableOpacity>
-                                ))}
-                            </View>
+                <FormField
+                    label={form.type === "tarjeta" ? "Nombre en la tarjeta *" : "Nombre / alias *"}
+                    placeholder={
+                        form.type === "tarjeta"
+                            ? "Visa ****1234"
+                            : form.type === "pse"
+                                ? "Bancolombia PSE"
+                                : "Efectivo en casa"
+                    }
+                    value={form.label}
+                    onChangeText={(t) => setForm((f) => ({ ...f, label: t }))}
+                />
 
-                            {/* Nombre / alias */}
-                            <View style={s.fieldWrap}>
-                                <Text style={s.fieldLabel}>
-                                    {form.type === "tarjeta" ? "Nombre en la tarjeta *" : "Nombre / alias *"}
-                                </Text>
-                                <TextInput
-                                    style={s.input}
-                                    placeholder={
-                                        form.type === "tarjeta"
-                                            ? "Visa ****1234"
-                                            : form.type === "pse"
-                                                ? "Bancolombia PSE"
-                                                : "Efectivo en casa"
-                                    }
-                                    placeholderTextColor={COLORS.mutedDark}
-                                    value={form.label}
-                                    onChangeText={(t) => setForm((f) => ({ ...f, label: t }))}
-                                />
-                            </View>
+                <View style={s.fieldWrap}>
+                    <Text style={s.fieldLabel}>Detalles adicionales</Text>
+                    <TextInput
+                        style={s.input}
+                        placeholder={
+                            form.type === "tarjeta"
+                                ? "Titular: Juan García"
+                                : form.type === "pse"
+                                    ? "NIT o cédula"
+                                    : "Notas adicionales"
+                        }
+                        placeholderTextColor={COLORS.mutedDark}
+                        value={form.details}
+                        onChangeText={(t) => setForm((f) => ({ ...f, details: t }))}
+                    />
+                </View>
 
-                            {/* Detalles adicionales */}
-                            <View style={s.fieldWrap}>
-                                <Text style={s.fieldLabel}>Detalles adicionales</Text>
-                                <TextInput
-                                    style={s.input}
-                                    placeholder={
-                                        form.type === "tarjeta"
-                                            ? "Titular: Juan García"
-                                            : form.type === "pse"
-                                                ? "NIT o cédula"
-                                                : "Notas adicionales"
-                                    }
-                                    placeholderTextColor={COLORS.mutedDark}
-                                    value={form.details}
-                                    onChangeText={(t) => setForm((f) => ({ ...f, details: t }))}
-                                />
-                            </View>
+                <FormToggle
+                    label="Establecer como método principal"
+                    value={form.isDefault}
+                    onToggle={() => setForm((f) => ({ ...f, isDefault: !f.isDefault }))}
+                />
 
-                            {/* Toggle principal */}
-                            <TouchableOpacity
-                                style={s.toggle}
-                                onPress={() => setForm((f) => ({ ...f, isDefault: !f.isDefault }))}
-                            >
-                                <View style={[s.toggleBox, form.isDefault && s.toggleBoxActive]}>
-                                    {form.isDefault && <Feather name="check" size={12} color="#fff" />}
-                                </View>
-                                <Text style={s.toggleTxt}>Establecer como método principal</Text>
-                            </TouchableOpacity>
-
-                            <TouchableOpacity style={s.saveBtn} onPress={handleSave} activeOpacity={0.85}>
-                                <Text style={s.saveBtnTxt}>{editing ? "Guardar cambios" : "Agregar método"}</Text>
-                            </TouchableOpacity>
-                        </ScrollView>
-                    </View>
-                </KeyboardAvoidingView>
-            </Modal>
+                <TouchableOpacity style={s.saveBtn} onPress={handleSave} activeOpacity={0.85}>
+                    <Text style={s.saveBtnTxt}>{editing ? "Guardar cambios" : "Agregar método"}</Text>
+                </TouchableOpacity>
+            </FormModal>
         </View>
     );
 }
 
 const s = StyleSheet.create({
     root: { flex: 1, backgroundColor: COLORS.bg },
-    header: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: 20,
-        paddingTop: 52,
-        paddingBottom: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: COLORS.border,
-        backgroundColor: COLORS.bg,
-    },
-    backBtn: {
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        backgroundColor: COLORS.card,
-        borderWidth: 1,
-        borderColor: COLORS.border,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    title: { fontSize: 17, fontWeight: "800", color: COLORS.text },
-    addBtn: {
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        backgroundColor: COLORS.amber,
-        borderWidth: 1,
-        borderColor: COLORS.amberBorder,
-        alignItems: "center",
-        justifyContent: "center",
-    },
+    scroll: { padding: 20, gap: 12, paddingBottom: 100 },
     card: {
         backgroundColor: COLORS.card,
         borderRadius: 18,
@@ -303,31 +236,7 @@ const s = StyleSheet.create({
         justifyContent: "center",
     },
     actionBtnDanger: { backgroundColor: "#fff0f0" },
-    // Modal
-    modalOverlay: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.4)" },
-    modalSheet: {
-        backgroundColor: COLORS.card,
-        borderTopLeftRadius: 24,
-        borderTopRightRadius: 24,
-        padding: 24,
-        paddingBottom: 40,
-        maxHeight: "90%",
-    },
-    modalHandle: {
-        width: 40,
-        height: 4,
-        backgroundColor: COLORS.border,
-        borderRadius: 2,
-        alignSelf: "center",
-        marginBottom: 20,
-    },
-    modalHeader: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 20,
-    },
-    modalTitle: { fontSize: 18, fontWeight: "800", color: COLORS.text },
+    fieldLabel: { fontSize: 12, fontWeight: "700", color: COLORS.text, marginBottom: 6 },
     typeRow: { flexDirection: "row", gap: 10, marginBottom: 20 },
     typeChip: {
         flex: 1,
@@ -345,7 +254,6 @@ const s = StyleSheet.create({
     typeTxt: { fontSize: 12, fontWeight: "600", color: COLORS.muted },
     typeTxtActive: { color: COLORS.amberAccent, fontWeight: "700" },
     fieldWrap: { marginBottom: 14 },
-    fieldLabel: { fontSize: 12, fontWeight: "700", color: COLORS.text, marginBottom: 6 },
     input: {
         backgroundColor: COLORS.bg,
         borderWidth: 1,
@@ -356,18 +264,6 @@ const s = StyleSheet.create({
         fontSize: 14,
         color: COLORS.text,
     },
-    toggle: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 20 },
-    toggleBox: {
-        width: 22,
-        height: 22,
-        borderRadius: 6,
-        borderWidth: 2,
-        borderColor: COLORS.border,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    toggleBoxActive: { backgroundColor: COLORS.orange, borderColor: COLORS.orange },
-    toggleTxt: { fontSize: 13, color: COLORS.text, fontWeight: "500" },
     saveBtn: {
         backgroundColor: COLORS.orange,
         borderRadius: 14,

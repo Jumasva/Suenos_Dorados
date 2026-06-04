@@ -8,15 +8,7 @@ import ProfileStats from "../../../components/profile/ProfileStats";
 import { COLORS } from "../../../constants/theme";
 import { useAuth } from "../../../context/AuthContext";
 import { useOrders } from "../../../context/OrdersContext";
-
-const MENU_ITEMS: MenuItem[] = [
-    { icon: "package", label: "Mis pedidos", route: "/(tabs)/profile/orders" },
-    { icon: "map-pin", label: "Mis direcciones", route: "/(tabs)/profile/addresses" },
-    { icon: "credit-card", label: "Métodos de pago", route: "/(tabs)/profile/payments" },
-    { icon: "bell", label: "Notificaciones", route: "/(tabs)/profile/notifications" },
-    { icon: "help-circle", label: "Ayuda y soporte", route: "/(tabs)/profile/support" },
-    { icon: "log-out", label: "Cerrar sesión", danger: true },
-];
+import { PROFILE_MENU_ITEMS } from "@/constants/profile";
 
 const ProfileScreen = memo(function ProfileScreen() {
     const router = useRouter();
@@ -56,7 +48,7 @@ const ProfileScreen = memo(function ProfileScreen() {
                 )}
 
                 <ProfileMenu
-                    items={MENU_ITEMS}
+                    items={PROFILE_MENU_ITEMS}
                     onItemPress={handleMenuItemPress}
                     showLogout={isAuthenticated}
                 />
