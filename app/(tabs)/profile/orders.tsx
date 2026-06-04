@@ -1,6 +1,6 @@
-import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import ProfileScreenHeader from "../../../components/profile/ProfileScreenHeader";
 import EmptyState from "../../../components/ui/EmptyState";
 import { COLORS } from "../../../constants/theme";
 import { useOrders } from "../../../context/OrdersContext";
@@ -12,14 +12,7 @@ export default function Orders() {
 
     return (
         <View style={s.root}>
-            {/* Header */}
-            <View style={s.header}>
-                <TouchableOpacity style={s.backBtn} onPress={() => router.back()}>
-                    <Feather name="arrow-left" size={20} color={COLORS.text} />
-                </TouchableOpacity>
-                <Text style={s.title}>Mis pedidos</Text>
-                <View style={{ width: 40 }} />
-            </View>
+            <ProfileScreenHeader title="Mis pedidos" />
 
             {orders.length === 0 ? (
                 <EmptyState
@@ -31,14 +24,13 @@ export default function Orders() {
                 />
             ) : (
                 <ScrollView
-                    contentContainerStyle={{ padding: 20, gap: 14 }}
+                    contentContainerStyle={s.scroll}
                     showsVerticalScrollIndicator={false}
                 >
                     <Text style={s.count}>{orders.length} pedido{orders.length !== 1 ? "s" : ""}</Text>
 
                     {orders.map((order) => (
                         <View key={order.id} style={s.card}>
-                            {/* Cabecera del pedido */}
                             <View style={s.cardHeader}>
                                 <View>
                                     <Text style={s.orderId}>{order.id}</Text>
@@ -52,7 +44,6 @@ export default function Orders() {
                                 </View>
                             </View>
 
-                            {/* Items del pedido */}
                             <View style={s.divider} />
                             {order.items.map((item) => (
                                 <View key={item.id} style={s.itemRow}>
@@ -64,7 +55,6 @@ export default function Orders() {
                                 </View>
                             ))}
 
-                            {/* Total */}
                             <View style={s.divider} />
                             <View style={s.totalRow}>
                                 <Text style={s.totalLabel}>Total pagado</Text>
@@ -80,28 +70,7 @@ export default function Orders() {
 
 const s = StyleSheet.create({
     root: { flex: 1, backgroundColor: COLORS.bg },
-    header: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: 20,
-        paddingTop: 52,
-        paddingBottom: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: COLORS.border,
-        backgroundColor: COLORS.bg,
-    },
-    backBtn: {
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        backgroundColor: COLORS.card,
-        borderWidth: 1,
-        borderColor: COLORS.border,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    title: { fontSize: 17, fontWeight: "800", color: COLORS.text },
+    scroll: { padding: 20, gap: 14, paddingBottom: 100 },
     count: { fontSize: 13, color: COLORS.muted, marginBottom: 4 },
     card: {
         backgroundColor: COLORS.card,
