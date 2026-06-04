@@ -20,7 +20,9 @@ const AppHeader = memo(function AppHeader({ showSearch = true, title }: AppHeade
     const closeDrawer = useCallback(() => setDrawerOpen(false), []);
     const goToCart = useCallback(() => router.push("/(tabs)/cart" as any), [router]);
     const goToProfile = useCallback(() => router.push("/(tabs)/profile" as any), [router]);
-    const goToExplore = useCallback(() => router.push("/(tabs)/explore" as any), [router]);
+    // const goToExplore = useCallback(() => router.push("/(tabs)/explore" as any), [router]);
+    const goToExplore = useCallback(() => router.push("/(tabs)/home/explore" as any),[router]);
+
 
     return (
         <>
