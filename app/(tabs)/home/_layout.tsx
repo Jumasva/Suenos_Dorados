@@ -13,7 +13,9 @@ const HomeLayout = memo(function HomeLayout() {
             }}
         >
             <Stack.Screen name="index" />
-            <Stack.Screen name="explore" />
+            <Stack.Screen name="explore"options={{
+                    headerShown: false,
+                }} />
         </Stack>
     );
 });
