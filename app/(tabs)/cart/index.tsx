@@ -27,7 +27,7 @@ const CartScreen = memo(function CartScreen() {
         router.push("/(tabs)/profile");
     }, [items, finalTotal, placeOrder, clearCart, showToast, router]);
 
-    const goToExplore = useCallback(() => router.push("/(tabs)/home/explore"), [router]);
+    const goToExplore = useCallback(() => router.push("/home"), [router]);
 
     if (items.length === 0) {
         return (
